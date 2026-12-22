@@ -79,6 +79,7 @@
     }
     // === PORTAL DE ENTRADA E INTERIOR JUGABLE DE LA U.A. ===
     const portal = new THREE.Group();
+    window.uaPortal = portal;
     const portalRing = new THREE.Mesh(
       new THREE.TorusGeometry(2.0, 0.16, 12, 48),
       new THREE.MeshBasicMaterial({ color: 0x38ef7d, transparent: true, opacity: 0.95 })
@@ -95,10 +96,11 @@
     const portalLight = new THREE.PointLight(0x38ef7d, 2.2, 13);
     portalLight.position.y = 2.5;
     portal.add(portalLight);
-    portal.position.set(-90, 0.12, -54.5);
+    portal.position.set(-90, 0.12, -63);
     scene.add(portal);
 
     const uaInterior = new THREE.Group();
+    window.uaInterior = uaInterior;
     const interiorMat = (color, roughness = 0.85) => new THREE.MeshStandardMaterial({ color, roughness });
     const roomBox = (w, h, d, color, x, y, z) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), interiorMat(color));
