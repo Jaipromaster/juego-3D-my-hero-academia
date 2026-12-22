@@ -139,7 +139,7 @@ rep("    keys[e.code] = true;\n    if (!state.started) return;","""
     if (e.code === 'Space') e.preventDefault();
     if (!state.started) return;
     if (e.repeat) return;
-    // Interacción directa por evento: no depende de que KeyE siga pulsada durante el frame.
+    // Interacción de entrada/salida manejada directamente por keydown.
     if (e.code === 'KeyE' && !state.paused) {
       const portalDistance = Math.hypot(deku.position.x + 90, deku.position.z + 63);
       if (!state.inUAInterior && portalDistance <= 8) {
@@ -163,19 +163,6 @@ rep("    keys[e.code] = true;\n    if (!state.started) return;","""
         return;
       }
     }
-    if (!state.paused) {
-      if (e.code === 'Space') airJump();
-      if (e.code === 'KeyQ') kick();
-      if (e.code === 'KeyR') airShot();
-      if (e.code === 'KeyT') { state.walk = !state.walk; showToast(state.walk ? 'MODO CAMINATA' : 'MODO TROTE'); }
-      if (e.code === 'KeyC' && !state.floating && state.onGround) state.crouch = !state.crouch;
-      if (e.code === 'KeyH') doAct('hero');
-      if (e.code === 'KeyJ') doAct('wave');
-      if (e.code === 'KeyM') doAct('think');
-    }""")    keys[e.code] = true;
-    if (e.code === 'Space') e.preventDefault();
-    if (!state.started) return;
-    if (e.repeat) return;
     if (!state.paused) {
       if (e.code === 'Space') airJump();
       if (e.code === 'KeyQ') kick();
