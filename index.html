@@ -4573,10 +4573,35 @@ return{group:turn,update,hand,joint};
   // === INPUT ===
   const keys = {};
   document.addEventListener('keydown', (e) => {
+
     keys[e.code] = true;
     if (e.code === 'Space') e.preventDefault();
     if (!state.started) return;
     if (e.repeat) return;
+    // Interacción de entrada/salida manejada directamente por keydown.
+    if (e.code === 'KeyE' && !state.paused) {
+      const portalDistance = Math.hypot(deku.position.x + 90, deku.position.z + 63);
+      if (!state.inUAInterior && portalDistance <= 8) {
+        state.inUAInterior = true;
+        window.uaInterior.visible = true;
+        deku.position.set(0, 0, 119);
+        state.vel.set(0, 0, 0);
+        state.onGround = true;
+        showToast('BIENVENIDO A LA U.A.', '#38ef7d');
+        keys.KeyE = false;
+        return;
+      }
+      if (state.inUAInterior) {
+        state.inUAInterior = false;
+        window.uaInterior.visible = false;
+        deku.position.set(-90, 0, -68);
+        state.vel.set(0, 0, 0);
+        state.onGround = true;
+        showToast('HAS SALIDO DE LA U.A.', '#facc15');
+        keys.KeyE = false;
+        return;
+      }
+    }
     if (!state.paused) {
       if (e.code === 'Space') airJump();
       if (e.code === 'KeyQ') kick();
