@@ -21,8 +21,19 @@ rep("new THREE.RingGeometry(1.1, 1.35, 24)","new THREE.RingGeometry(0.6, 0.72, 3
 rep("auraRing.position.y = 0.15;","auraRing.position.y = 0.06;")
 rep('<button id="play-btn">¡PLUS ULTRA! — JUGAR</button>','<button id="play-btn" disabled>Cargando a Deku…</button>')
 
-# uaGroup como tres volúmenes
-rep("buildings.push({ x: -75, z: -75, w: 38, d: 14, h: 46 });","""buildings.push({ x: -75, z: -75, w: 18, d: 14, h: 36 }, { x: -89, z: -75, w: 10, d: 14, h: 46 }, { x: -61, z: -75, w: 10, d: 14, h: 46 });""")
+# Campus de la Academia U.A. (ua.js)
+block("  // U.A.-inspired Main Landmark", "  // City Skyscrapers", open('ua.js', encoding='utf-8').read())
+rep("if ((gx === 25 && gz === 25) || (gx === -75 && gz === -75) || (gx === -25 && gz === -25)) continue;",
+    "if ((gx === 25 && gz === 25) || (gx <= -75 && gz <= -75) || (gx === -25 && gz === -25)) continue;")
+rep("      // Blackwhip visual", """      const inUA = deku.position.x < -56 && deku.position.z < -56;
+      if (inUA && !state.inUA) showToast('ACADEMIA U.A.', '#facc15');
+      state.inUA = inUA;
+
+      // Blackwhip visual""")
+rep("    // Civilians\n", """    mmCtx.strokeStyle = '#facc15'; mmCtx.strokeRect(cx - 132 * scale, cy - 132 * scale, 76 * scale, 76 * scale);
+    mmCtx.fillStyle = '#facc15'; mmCtx.font = 'bold 10px sans-serif'; mmCtx.fillText('U.A.', cx - 102 * scale, cy - 70 * scale);
+    // Civilians\n""")
+
 rep("bridge.position.set(0, 10, -50); bridge.castShadow = true; scene.add(bridge);","""bridge.position.set(0, 10, -50); bridge.castShadow = true; scene.add(bridge);
   const solids = () => [...buildings, { x: 0, z: -50, w: 100, d: 10, h: 10.75, base: 9.25 }, { x: 25, z: 25, w: 8, d: 8, h: 1.4 },
     ...crates.filter(c => c.alive).map(c => ({ x: c.mesh.position.x, z: c.mesh.position.z, w: 2, d: 2, h: 2 }))];""")
