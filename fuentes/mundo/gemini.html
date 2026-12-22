@@ -298,114 +298,25 @@
     leaves.position.set(tx, 5.2, tz); leaves.castShadow = true; scene.add(leaves);
   }
 
-  // === CAMPUS DE LA U.A. ===
-  // El campus ocupa el sector noroeste de Musutafu, separado de los rascacielos.
+  // U.A.-inspired Main Landmark
   const uaGroup = new THREE.Group();
-  const uaMat = new THREE.MeshStandardMaterial({ color: 0x8ca9c4, metalness: 0.18, roughness: 0.62 });
-  const uaGlass = new THREE.MeshStandardMaterial({ color: 0x173b58, metalness: 0.55, roughness: 0.22, emissive: 0x071b2b, emissiveIntensity: 0.25 });
-  const uaWhite = new THREE.MeshStandardMaterial({ color: 0xe7edf2, roughness: 0.72 });
-  const uaBlue = new THREE.MeshStandardMaterial({ color: 0x173b70, roughness: 0.6 });
-  const uaGreen = new THREE.MeshStandardMaterial({ color: 0x23784b, roughness: 0.9 });
-  const uaConcrete = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 });
-
-  const uaBox = (parent, w, h, d, x, y, z, mat, cast = true) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
-  };
-  const uaGround = new THREE.Mesh(new THREE.PlaneGeometry(70, 82), new THREE.MeshStandardMaterial({ color: 0x87939a, roughness: 1 }));
-  uaGround.rotation.x = -Math.PI / 2; uaGround.position.set(-75, 0.055, -84); uaGround.receiveShadow = true; scene.add(uaGround);
-
-  // Edificio principal y sus dos torres laterales.
-  uaBox(uaGroup, 28, 36, 14, 0, 18, 0, uaMat);
-  uaBox(uaGroup, 10, 46, 14, -14, 23, 0, uaMat);
-  uaBox(uaGroup, 10, 46, 14, 14, 23, 0, uaMat);
-  uaBox(uaGroup, 30, 1.2, 15.5, 0, 36.6, 0, uaWhite);
-  // Bandas de ventanas en la fachada frontal.
-  for (let floor = 0; floor < 6; floor++) {
-    for (let col = 0; col < 7; col++) {
-      uaBox(uaGroup, 2.5, 2.25, 0.16, -10.5 + col * 3.5, 5 + floor * 4.7, 7.12, uaGlass, false);
-    }
-    for (const side of [-1, 1]) {
-      for (let col = 0; col < 2; col++) {
-        uaBox(uaGroup, 2.8, 2.5, 0.16, side * (14 + col * 3.2), 7 + floor * 5.8, 7.12, uaGlass, false);
-      }
-    }
-  }
-  // Entrada monumental, escalinata y marquesina.
-  uaBox(uaGroup, 10, 7, 2, 0, 3.5, 7.8, uaWhite);
-  uaBox(uaGroup, 14, 0.8, 5, 0, 7.3, 10, uaBlue);
-  for (let step = 0; step < 4; step++) uaBox(uaGroup, 13 + step * 1.3, 0.35, 1.3, 0, 0.18 + step * 0.32, 13 + step * 1.05, uaConcrete);
-
-  // Letrero U.A. creado como textura para que sea legible en el edificio.
-  const uaSignCanvas = document.createElement('canvas');
-  uaSignCanvas.width = 768; uaSignCanvas.height = 160;
-  const uaCtx = uaSignCanvas.getContext('2d');
-  uaCtx.fillStyle = '#102b4e'; uaCtx.fillRect(0, 0, 768, 160);
-  uaCtx.strokeStyle = '#e8f1fb'; uaCtx.lineWidth = 8; uaCtx.strokeRect(5, 5, 758, 150);
-  uaCtx.fillStyle = '#ffffff'; uaCtx.font = '900 82px Arial'; uaCtx.textAlign = 'center'; uaCtx.textBaseline = 'middle';
-  uaCtx.fillText('U.A. HIGH SCHOOL', 384, 82);
-  const uaSignTex = new THREE.CanvasTexture(uaSignCanvas);
-  const uaSign = new THREE.Mesh(new THREE.PlaneGeometry(22, 4.6), new THREE.MeshBasicMaterial({ map: uaSignTex }));
-  uaSign.position.set(0, 31.5, 7.24); uaGroup.add(uaSign);
+  const uaMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, metalness: 0.6, roughness: 0.2 });
+  const uaBase = new THREE.Mesh(new THREE.BoxGeometry(28, 36, 14), uaMat);
+  uaBase.position.y = 18; uaBase.castShadow = true; uaBase.receiveShadow = true;
+  uaGroup.add(uaBase);
+  const uaLeft = new THREE.Mesh(new THREE.BoxGeometry(10, 46, 14), uaMat);
+  uaLeft.position.set(-14, 23, 0); uaLeft.castShadow = true; uaGroup.add(uaLeft);
+  const uaRight = new THREE.Mesh(new THREE.BoxGeometry(10, 46, 14), uaMat);
+  uaRight.position.set(14, 23, 0); uaRight.castShadow = true; uaGroup.add(uaRight);
   uaGroup.position.set(-75, 0, -75);
   scene.add(uaGroup);
   buildings.push({ x: -75, z: -75, w: 38, d: 14, h: 46 });
-
-  // Patio central ajardinado, senderos y árboles del campus.
-  const uaCourt = new THREE.Mesh(new THREE.PlaneGeometry(48, 27), new THREE.MeshStandardMaterial({ color: 0xb7c2c8, roughness: 1 }));
-  uaCourt.rotation.x = -Math.PI / 2; uaCourt.position.set(-75, 0.09, -49); scene.add(uaCourt);
-  for (const [x, z] of [[-101,-57],[-49,-57],[-101,-42],[-49,-42],[-105,-91],[-45,-91]]) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x70452a }));
-    trunk.position.set(x, 1.6, z); scene.add(trunk);
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), uaGreen);
-    crown.position.set(x, 4.1, z); crown.castShadow = true; scene.add(crown);
-  }
-
-  // Gimnasio y zona de entrenamiento al fondo del campus.
-  const uaGym = new THREE.Group();
-  uaBox(uaGym, 34, 10, 20, 0, 5, 0, uaWhite);
-  uaBox(uaGym, 35, 1.2, 21, 0, 10.6, 0, uaBlue);
-  for (let x = -13; x <= 13; x += 6.5) uaBox(uaGym, 3.8, 5.8, 0.18, x, 5.2, 10.12, uaGlass, false);
-  uaBox(uaGym, 9, 3.4, 0.2, 0, 2.2, 10.2, uaBlue, false);
-  uaGym.position.set(-75, 0, -112); scene.add(uaGym);
-  buildings.push({ x: -75, z: -112, w: 34, d: 20, h: 11 });
-
-  const uaTraining = new THREE.Mesh(new THREE.PlaneGeometry(40, 22), new THREE.MeshStandardMaterial({ color: 0x6b8b70, roughness: 1 }));
-  uaTraining.rotation.x = -Math.PI / 2; uaTraining.position.set(-75, 0.08, -92); scene.add(uaTraining);
-  const uaTrack = new THREE.Mesh(new THREE.RingGeometry(11, 13, 48), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9, side: THREE.DoubleSide }));
-  uaTrack.rotation.x = -Math.PI / 2; uaTrack.position.set(-75, 0.12, -92); scene.add(uaTrack);
-
-  // Residencias estudiantiles en un lateral.
-  const uaDorm = new THREE.Group();
-  uaBox(uaDorm, 13, 19, 23, 0, 9.5, 0, uaWhite);
-  uaBox(uaDorm, 14, 1, 24, 0, 19.2, 0, uaBlue);
-  for (let floor = 0; floor < 4; floor++) for (let col = 0; col < 2; col++)
-    uaBox(uaDorm, 3.2, 2.4, 0.16, -3.2 + col * 6.4, 3.2 + floor * 4, 11.62, uaGlass, false);
-  uaDorm.position.set(-103, 0, -91); scene.add(uaDorm);
-  buildings.push({ x: -103, z: -91, w: 13, d: 23, h: 20 });
-
-  // Acceso principal con pilares y reja frontal.
-  for (const x of [-108, -96, -54, -42]) {
-    uaBox(scene, 1.2, 5.2, 1.2, x, 2.6, -42, uaConcrete);
-    uaBox(scene, 1.8, 0.65, 1.8, x, 5.4, -42, uaBlue);
-  }
-  uaBox(scene, 10, 0.35, 0.35, -102, 2.8, -42, uaBlue);
-  uaBox(scene, 10, 0.35, 0.35, -48, 2.8, -42, uaBlue);
-  const uaGateSign = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 0.5), new THREE.MeshStandardMaterial({ color: 0x173b70, emissive: 0x071b2b, emissiveIntensity: 0.2 }));
-  uaGateSign.position.set(-75, 6.3, -42); scene.add(uaGateSign);
-  const uaGateTextCanvas = document.createElement('canvas');
-  uaGateTextCanvas.width = 512; uaGateTextCanvas.height = 96;
-  const uaGateCtx = uaGateTextCanvas.getContext('2d');
-  uaGateCtx.fillStyle = '#fff'; uaGateCtx.font = 'bold 54px Arial'; uaGateCtx.textAlign = 'center'; uaGateCtx.textBaseline = 'middle';
-  uaGateCtx.fillText('U.A. ACADEMY', 256, 48);
-  const uaGateText = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.05), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(uaGateTextCanvas), transparent: true }));
-  uaGateText.position.set(-75, 6.3, -41.72); scene.add(uaGateText);
 
   // City Skyscrapers
   const bColors = [0x475569, 0x3b4d63, 0x64748b, 0x334155, 0x1e3a5f];
   for (let gx = -125; gx <= 125; gx += 50) {
     for (let gz = -125; gz <= 125; gz += 50) {
-      if ((gx === 25 && gz === 25) || (gx === -75 && gz === -75) || (gx === -25 && gz === -25) || (gx <= -75 && gx >= -125 && gz <= -75 && gz >= -125)) continue;
+      if ((gx === 25 && gz === 25) || (gx === -75 && gz === -75) || (gx === -25 && gz === -25)) continue;
       for (let k = 0; k < 2; k++) {
         const w = 10 + Math.random() * 10;
         const d = 10 + Math.random() * 10;
