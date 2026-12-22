@@ -69,7 +69,7 @@ rep("  // === INPUT ===","""  // === CHOQUES ===
   const inSolid = (v) => solids().some(b => Math.abs(v.x - b.x) < b.w / 2 + 0.3 && Math.abs(v.z - b.z) < b.d / 2 + 0.3 && v.y < b.h + 0.3 && v.y > (b.base || -1));
   const camForward = () => new THREE.Vector3(-Math.sin(state.camYaw), 0, -Math.cos(state.camYaw));
   function faceCamera() { const f = camForward(); deku.rotation.y = Math.atan2(-f.x, -f.z); }
-  const DUR = { smash: 0.5, delaware: 0.75, kick: 0.7, whip: 0.55, hero: 1e9, wave: 1e9, think: 1e9 };
+  const DUR = { smash: 0.5, delaware: 0.75, kick: 0.7, whip: 0.55, fajin: 0.95, hero: 1e9, wave: 1e9, think: 1e9 };
   function doAct(type) {
     const pose = ['hero', 'wave', 'think'].includes(type);
     if (pose && state.act && state.act.type === type) { state.act = null; return; }
@@ -169,6 +169,7 @@ rep("    keys[e.code] = true;\n    if (!state.started) return;","""
       if (e.code === 'KeyR') airShot();
       if (e.code === 'KeyT') { state.walk = !state.walk; showToast(state.walk ? 'MODO CAMINATA' : 'MODO TROTE'); }
       if (e.code === 'KeyC' && !state.floating && state.onGround) state.crouch = !state.crouch;
+      if (e.code === 'KeyF') chargeFaJin();
       if (e.code === 'KeyH') doAct('hero');
       if (e.code === 'KeyJ') doAct('wave');
       if (e.code === 'KeyM') doAct('think');
