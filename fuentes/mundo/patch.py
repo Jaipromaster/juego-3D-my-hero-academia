@@ -25,8 +25,8 @@ rep('<button id="play-btn">¡PLUS ULTRA! — JUGAR</button>','<button id="play-b
 block("  // U.A.-inspired Main Landmark", "  // City Skyscrapers", open('ua.js', encoding='utf-8').read())
 rep("if ((gx === 25 && gz === 25) || (gx === -75 && gz === -75) || (gx === -25 && gz === -25)) continue;",
     "if ((gx === 25 && gz === 25) || (gx <= -75 && gz <= -75) || (gx === -25 && gz === -25)) continue;")
-rep("      // Blackwhip visual", """      const portalDistance = Math.hypot(deku.position.x + 90, deku.position.z + 54.5);
-      const insideUA = deku.position.x > 282 && deku.position.x < 318 && deku.position.z > 286 && deku.position.z < 314;
+rep("      // Blackwhip visual", """      const portalDistance = Math.hypot(deku.position.x + 90, deku.position.z + 63);
+      const insideUA = deku.position.x > -18 && deku.position.x < 18 && deku.position.z > 96 && deku.position.z < 124;
       if (portalDistance < 5 && !state.uaPrompted && !state.inUAInterior) {
         showToast('U.A. — PULSA E PARA ENTRAR', '#38ef7d');
         state.uaPrompted = true;
@@ -37,26 +37,26 @@ rep("      // Blackwhip visual", """      const portalDistance = Math.hypot(deku
         setTimeout(() => { state.uaEntryLock = false; }, 650);
         if (!state.inUAInterior) {
           state.inUAInterior = true;
-          uaInterior.visible = true;
-          deku.position.set(300, 0, 309);
+          window.uaInterior.visible = true;
+          deku.position.set(0, 0, 119);
           state.vel.set(0, 0, 0);
           showToast('BIENVENIDO A LA U.A.', '#38ef7d');
         } else {
           state.inUAInterior = false;
-          uaInterior.visible = false;
-          deku.position.set(-90, 0, -51);
+          window.uaInterior.visible = false;
+          deku.position.set(-90, 0, -68);
           state.vel.set(0, 0, 0);
           showToast('HAS SALIDO DE LA U.A.', '#facc15');
         }
         keys.KeyE = false;
       }
       if (state.inUAInterior) {
-        portal.visible = false;
+        window.uaPortal.visible = false;
       } else {
-        portal.visible = true;
-        portal.rotation.y += dt * 0.35;
-        portalRing.material.opacity = 0.72 + Math.sin(performance.now() * 0.004) * 0.2;
-        portalBeam.material.opacity = 0.12 + Math.sin(performance.now() * 0.003) * 0.06;
+        window.uaPortal.visible = true;
+        window.uaPortal.rotation.y += dt * 0.35;
+        window.uaPortal.children[0].material.opacity = 0.72 + Math.sin(performance.now() * 0.004) * 0.2;
+        window.uaPortal.children[1].material.opacity = 0.12 + Math.sin(performance.now() * 0.003) * 0.06;
       }
 
       // Blackwhip visual""")
