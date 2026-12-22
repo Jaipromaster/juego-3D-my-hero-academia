@@ -7,6 +7,8 @@ Proyecto de fans, sin fines comerciales.
 
 También puedes descargar `index.html` y abrirlo en el navegador.
 
+Incluye el campus de la Academia U.A. en la esquina noroeste del mapa (marcado en el minimapa).
+
 ## Controles del mundo
 
 | Acción | Tecla |
