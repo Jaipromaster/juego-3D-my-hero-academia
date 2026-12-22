@@ -134,7 +134,9 @@ rep("  // === INPUT ===","""  // === CHOQUES ===
 
   // === INPUT ===""")
 
-rep("function chargeFaJin() {\n    state.faJin = Math.min(100, state.faJin + 35);\n    playTone(250 + state.faJin * 3, 0.14, 'triangle', 0.1);\n    showToast(`FA JIN: ${state.faJin}%`, '#f59e0b');\n  }", "function chargeFaJin() {\n    state.faJin = Math.min(100, state.faJin + 35);\n    if (typeof doAct === 'function') doAct('fajin');\n    playTone(250 + state.faJin * 3, 0.14, 'triangle', 0.1);\n    showToast(`FA JIN: ${state.faJin}%`, '#f59e0b');\n  }")\n\nrep("    keys[e.code] = true;\n    if (!state.started) return;","""
+rep("function chargeFaJin() {\n    state.faJin = Math.min(100, state.faJin + 35);\n    playTone(250 + state.faJin * 3, 0.14, 'triangle', 0.1);\n    showToast(`FA JIN: ${state.faJin}%`, '#f59e0b');\n  }", "function chargeFaJin() {\n    state.faJin = Math.min(100, state.faJin + 35);\n    if (typeof doAct === 'function') doAct('fajin');\n    playTone(250 + state.faJin * 3, 0.14, 'triangle', 0.1);\n    showToast(`FA JIN: ${state.faJin}%`, '#f59e0b');\n  }")
+
+rep("    keys[e.code] = true;\n    if (!state.started) return;","""
     keys[e.code] = true;
     if (e.code === 'Space') e.preventDefault();
     if (!state.started) return;
