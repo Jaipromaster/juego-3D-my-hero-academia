@@ -163,6 +163,7 @@
     <canvas id="minimap" width="150" height="150"></canvas>
     <div class="top-btns">
       <button class="icon-btn" id="btn-day">☀/☾</button>
+      <button class="icon-btn" id="btn-weather">Clima: Soleado</button>
       <button class="icon-btn" id="btn-upg">Mejoras (U)</button>
     </div>
   </div>
@@ -4049,22 +4050,53 @@ return{group:turn,update,hand,joint};
   sun.shadow.camera.top = 140; sun.shadow.camera.bottom = -140;
   scene.add(sun);
 
+  // === CLIMA DINÁMICO ===
+  let weatherMode = 'sunny';
+  const cloudGroup = new THREE.Group();
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 1, transparent: true, opacity: 0.88 });
+  for (let i = 0; i < 34; i++) {
+    const cloud = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), cloudMat);
+    const scale = 5 + Math.random() * 7;
+    cloud.scale.set(scale * 1.8, scale * 0.38, scale);
+    cloud.position.set((Math.random() - 0.5) * 300, 48 + Math.random() * 22, (Math.random() - 0.5) * 300);
+    cloudGroup.add(cloud);
+  }
+  scene.add(cloudGroup);
+  const rainCount = 1100;
+  const rainPositions = new Float32Array(rainCount * 3);
+  for (let i = 0; i < rainCount; i++) {
+    rainPositions[i * 3] = (Math.random() - 0.5) * 280;
+    rainPositions[i * 3 + 1] = Math.random() * 90;
+    rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 280;
+  }
+  const rainGeometry = new THREE.BufferGeometry();
+  rainGeometry.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+  const rain = new THREE.Points(rainGeometry, new THREE.PointsMaterial({ color: 0xb9dcff, size: 0.16, transparent: true, opacity: 0.8, depthWrite: false }));
+  rain.visible = false;
+  scene.add(rain);
+  function applyWeather() {
+    const cloudy = weatherMode !== 'sunny';
+    cloudGroup.visible = cloudy;
+    rain.visible = weatherMode === 'rain';
+    const base = isNight ? 0x0b132b : 0x87ceeb;
+    const overcast = isNight ? 0x101827 : 0x64748b;
+    const color = cloudy ? overcast : base;
+    scene.background.setHex(color);
+    scene.fog.color.setHex(color);
+    ambient.intensity = isNight ? (cloudy ? 0.28 : 0.25) : (cloudy ? 0.42 : 0.55);
+    sun.intensity = isNight ? 0.35 : (cloudy ? 0.52 : 0.95);
+    sun.color.setHex(isNight ? 0x90cdf4 : (cloudy ? 0xcbd5e1 : 0xfff5d6));
+    document.getElementById('btn-weather').textContent = weatherMode === 'sunny' ? 'Clima: Soleado' : weatherMode === 'cloudy' ? 'Clima: Nublado' : 'Clima: Lluvia';
+  }
+  function cycleWeather() {
+    weatherMode = weatherMode === 'sunny' ? 'cloudy' : weatherMode === 'cloudy' ? 'rain' : 'sunny';
+    applyWeather();
+    showToast(weatherMode === 'sunny' ? '☀ CIELO DESPEJADO' : weatherMode === 'cloudy' ? '☁ CIELO NUBLADO' : '🌧 ESTÁ LLOVIENDO', '#bfdbfe');
+  }
   let isNight = false;
   function toggleDayNight() {
     isNight = !isNight;
-    if (isNight) {
-      scene.background.setHex(0x0b132b);
-      scene.fog.color.setHex(0x0b132b);
-      ambient.intensity = 0.25;
-      sun.intensity = 0.35;
-      sun.color.setHex(0x90cdf4);
-    } else {
-      scene.background.setHex(0x87ceeb);
-      scene.fog.color.setHex(0x87ceeb);
-      ambient.intensity = 0.55;
-      sun.intensity = 0.95;
-      sun.color.setHex(0xfff5d6);
-    }
+    applyWeather();
     showToast(isNight ? '🌙 MODO NOCHE' : '☀ MODO DÍA', '#38bdf8');
   }
 
@@ -4686,6 +4718,7 @@ return{group:turn,update,hand,joint};
   document.getElementById('close-upg').onclick = toggleUpgradeModal;
   document.getElementById('btn-upg').onclick = toggleUpgradeModal;
   document.getElementById('btn-day').onclick = toggleDayNight;
+  document.getElementById('btn-weather').onclick = cycleWeather;
 
   document.getElementById('play-btn').onclick = () => {
     initAudio();
@@ -4748,6 +4781,22 @@ return{group:turn,update,hand,joint};
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
+    if (weatherMode === 'rain') {
+      const positions = rainGeometry.attributes.position.array;
+      for (let i = 0; i < rainCount; i++) {
+        const j = i * 3;
+        positions[j + 1] -= 42 * dt;
+        positions[j] += 2.5 * dt;
+        if (positions[j + 1] < 0) {
+          positions[j] = deku.position.x + (Math.random() - 0.5) * 220;
+          positions[j + 1] = 65 + Math.random() * 25;
+          positions[j + 2] = deku.position.z + (Math.random() - 0.5) * 220;
+        }
+      }
+      rainGeometry.attributes.position.needsUpdate = true;
+      rain.position.x = deku.position.x * 0.15;
+      rain.position.z = deku.position.z * 0.15;
+    }
 
     // Ambient traffic & pedestrians
     for (const t of traffic) {
