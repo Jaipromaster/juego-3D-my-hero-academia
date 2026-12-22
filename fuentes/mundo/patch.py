@@ -26,7 +26,7 @@ block("  // U.A.-inspired Main Landmark", "  // City Skyscrapers", open('ua.js',
 rep("if ((gx === 25 && gz === 25) || (gx === -75 && gz === -75) || (gx === -25 && gz === -25)) continue;",
     "if ((gx === 25 && gz === 25) || (gx <= -75 && gz <= -75) || (gx === -25 && gz === -25)) continue;")
 rep("      // Blackwhip visual", """      const portalDistance = Math.hypot(deku.position.x + 90, deku.position.z + 63);
-      const insideUA = deku.position.x > 282 && deku.position.x < 318 && deku.position.z > 286 && deku.position.z < 314;
+      const insideUA = deku.position.x > -18 && deku.position.x < 18 && deku.position.z > 96 && deku.position.z < 124;
       if (portalDistance < 5 && !state.uaPrompted && !state.inUAInterior) {
         showToast('U.A. — PULSA E PARA ENTRAR', '#38ef7d');
         state.uaPrompted = true;
@@ -38,13 +38,13 @@ rep("      // Blackwhip visual", """      const portalDistance = Math.hypot(deku
         if (!state.inUAInterior) {
           state.inUAInterior = true;
           window.uaInterior.visible = true;
-          deku.position.set(300, 0, 309);
+          deku.position.set(0, 0, 119);
           state.vel.set(0, 0, 0);
           showToast('BIENVENIDO A LA U.A.', '#38ef7d');
         } else {
           state.inUAInterior = false;
           window.uaInterior.visible = false;
-          deku.position.set(-90, 0, -51);
+          deku.position.set(-90, 0, -68);
           state.vel.set(0, 0, 0);
           showToast('HAS SALIDO DE LA U.A.', '#facc15');
         }
