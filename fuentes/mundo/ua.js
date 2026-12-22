@@ -108,18 +108,18 @@
       return mesh;
     };
     // Vestíbulo amplio, con ventanales, recepción y pasillos.
-    roomBox(34, 0.5, 28, 0x9ca3af, 300, -0.25, 300);
-    roomBox(34, 8, 0.6, 0xe2e8f0, 300, 4, 286);
-    roomBox(0.6, 8, 28, 0xe2e8f0, 283, 4, 300);
-    roomBox(0.6, 8, 28, 0xe2e8f0, 317, 4, 300);
-    roomBox(34, 8, 0.6, 0xe2e8f0, 300, 4, 314);
-    roomBox(34, 0.5, 28, 0x334155, 300, 8, 300);
+    roomBox(34, 0.5, 28, 0x9ca3af, 0, -0.25, 0);
+    roomBox(34, 8, 0.6, 0xe2e8f0, 0, 4, 96);
+    roomBox(0.6, 8, 28, 0xe2e8f0, -17, 4, 0);
+    roomBox(0.6, 8, 28, 0xe2e8f0, 17, 4, 0);
+    roomBox(34, 8, 0.6, 0xe2e8f0, 0, 4, 124);
+    roomBox(34, 0.5, 28, 0x334155, 0, 8, 0);
     // Puerta de salida: hueco central en el muro sur.
-    roomBox(10, 8, 0.6, 0xe2e8f0, 288, 4, 314);
-    roomBox(10, 8, 0.6, 0xe2e8f0, 312, 4, 314);
+    roomBox(10, 8, 0.6, 0xe2e8f0, -12, 4, 124);
+    roomBox(10, 8, 0.6, 0xe2e8f0, 12, 4, 124);
     // Mostrador de recepción y señalización.
-    roomBox(9, 1.3, 2, 0x1e3a8a, 300, 0.65, 293);
-    roomBox(12, 0.18, 0.3, 0xfacc15, 300, 1.35, 291.9);
+    roomBox(9, 1.3, 2, 0x1e3a8a, 0, 0.65, 293);
+    roomBox(12, 0.18, 0.3, 0xfacc15, 0, 1.35, 291.9);
     const uaSignCanvas = document.createElement('canvas');
     uaSignCanvas.width = 512; uaSignCanvas.height = 128;
     const uaSignCtx = uaSignCanvas.getContext('2d');
@@ -127,12 +127,12 @@
     uaSignCtx.fillStyle = '#facc15'; uaSignCtx.font = 'bold 58px sans-serif'; uaSignCtx.textAlign = 'center';
     uaSignCtx.fillText('U.A. ACADEMY', 256, 82);
     const uaSign = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(uaSignCanvas) }));
-    uaSign.position.set(300, 5.2, 285.65); uaInterior.add(uaSign);
+    uaSign.position.set(0, 5.2, 285.65); uaInterior.add(uaSign);
     // Columnas, luces de techo y bancos.
-    for (const x of [288, 312]) {
-      roomBox(0.8, 7, 0.8, 0x1e40af, x, 3.5, 300);
+    for (const x of [-12, 12]) {
+      roomBox(0.8, 7, 0.8, 0x1e40af, x, 3.5, 0);
       const lamp = new THREE.PointLight(0xe0f2fe, 1.25, 16);
-      lamp.position.set(x, 7.2, 300); uaInterior.add(lamp);
+      lamp.position.set(x, 7.2, 0); uaInterior.add(lamp);
     }
     for (const z of [298, 304]) {
       roomBox(5, 0.55, 1.5, 0x475569, 292, 0.28, z);
@@ -142,11 +142,11 @@
     scene.add(uaInterior);
     // Colisiones interiores para no atravesar paredes.
     buildings.push(
-      { x: 300, z: 286, w: 34, d: 0.6, h: 8 },
-      { x: 283, z: 300, w: 0.6, d: 28, h: 8 },
-      { x: 317, z: 300, w: 0.6, d: 28, h: 8 },
-      { x: 288, z: 314, w: 10, d: 0.6, h: 8 },
-      { x: 312, z: 314, w: 10, d: 0.6, h: 8 }
+      { x: 0, z: 96, w: 34, d: 0.6, h: 8 },
+      { x: -17, z: 0, w: 0.6, d: 28, h: 8 },
+      { x: 17, z: 0, w: 0.6, d: 28, h: 8 },
+      { x: -12, z: 124, w: 10, d: 0.6, h: 8 },
+      { x: 12, z: 124, w: 10, d: 0.6, h: 8 }
     );
 
   }
