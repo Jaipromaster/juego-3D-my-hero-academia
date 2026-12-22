@@ -1,0 +1,59 @@
+<title>Entrenamiento de Deku</title>
+<meta name="claude:search" content="Simulador 3D en el navegador para probar un modelo de Izuku Midoriya: caminar, correr, saltar, Full Cowling, smashes, Black Whip y Float. Incluye modo caminadora, cámara lenta y vista de esqueleto.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--ink:#0d1b17;--panel:rgba(13,27,23,.86);--line:#2f4a40;--text:#effaf4;--mute:#a9c4b7;--ofa:#5dffa6;--red:#ff5a4f}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--text);font:13px/1.35 system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.box{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+#hud{left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);padding:8px 14px;border-left:4px solid var(--ofa);pointer-events:none;font-variant-numeric:tabular-nums}
+#state{font:italic 800 20px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+#hud div+div{color:var(--mute)} #hud b{color:var(--text)}
+#toggle{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px)}
+#panel{right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 54px);width:230px;max-height:calc(100% - 270px);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+#panel label{display:flex;gap:8px;align-items:center;cursor:pointer}
+#panel input[type=range]{width:100%;accent-color:var(--ofa)} input[type=checkbox]{accent-color:var(--ofa);width:16px;height:16px}
+.row{display:flex;flex-wrap:wrap;gap:6px}.between{display:flex;justify-content:space-between;color:var(--mute)}
+small{color:var(--mute)} small a{color:var(--ofa)}
+button{font:600 12px system-ui,sans-serif;color:var(--text);background:#18302a;border:1px solid var(--line);border-radius:5px;padding:7px 10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ofa)} button:focus-visible{outline:2px solid var(--ofa)}
+button[aria-pressed=true]{background:var(--ofa);color:var(--ink);border-color:var(--ofa)}
+button kbd{display:block;font:10px ui-monospace,monospace;opacity:.65}
+#bar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+#bar button{pointer-events:auto;min-width:66px;background:var(--panel)} #bar button[aria-pressed=true]{background:var(--ofa)}
+#bar .smash{border-bottom:3px solid var(--red)}
+#stick{position:fixed;left:max(20px,env(safe-area-inset-left,0px));bottom:190px;width:110px;height:110px;border-radius:50%;border:2px solid var(--line);background:rgba(13,27,23,.45);touch-action:none;display:none}
+#knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:var(--ofa);opacity:.85}
+@media (pointer:coarse){#stick{display:block}button kbd{display:none}}
+@media (max-width:700px){#bar button{min-width:0;padding:8px 7px;font-size:11px}#panel{max-height:calc(100% - 380px)}}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);font-size:16px}
+</style>
+<canvas id="c" aria-label="Campo de entrenamiento 3D"></canvas>
+<div id="hud" class="box"><div id="state">En reposo</div><div><b id="kmh">0.0</b> km/h · <b id="cad">0</b> pasos/min</div><div>Robots derribados: <b id="score">0</b></div></div>
+<button id="toggle" aria-expanded="true">Laboratorio</button>
+<div id="panel" class="box">
+ <label><input type="checkbox" id="tread"> Modo caminadora</label>
+ <div><div class="between"><span>Velocidad fija</span><span id="tsv">5.0 km/h</span></div><input type="range" id="tspeed" min="0" max="11" step="0.05" value="1.4" disabled aria-label="Velocidad de la caminadora"></div>
+ <div><div class="between"><span>Tiempo</span><span id="slv">1.00×</span></div><input type="range" id="slow" min="0.05" max="1.5" step="0.05" value="1" aria-label="Velocidad del tiempo"></div>
+ <div class="row"><button data-view="free">Libre</button><button data-view="front">Frente</button><button data-view="side">Lado</button><button data-view="back">Atrás</button></div>
+ <label><input type="checkbox" id="skel"> Ver esqueleto</label>
+ <label><input type="checkbox" id="snd"> Sonido</label>
+ <small><b>WASD</b> o flechas: caminar. <b>Shift</b>: correr. <b>Espacio</b> dos veces: doble salto. Arrastra para girar la cámara, rueda para acercar. En Float, Espacio sube y C baja.</small>
+ <small>Modelo: <a href="https://sketchfab.com/3d-models/izuku-midoriya-ofa-mhur-8083e694950240deaf03779cd46d7c65" target="_blank" rel="noopener">"Izuku Midoriya OFA - MHUR"</a> de <a href="https://sketchfab.com/Ye_AI_Sh1t" target="_blank" rel="noopener">Ye ye 2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Animaciones añadidas.</small>
+</div>
+<div id="stick" aria-label="Joystick"><div id="knob"></div></div>
+<div id="bar">
+ <button id="brun" aria-pressed="false">Correr<kbd>Shift</kbd></button>
+ <button data-k=" ">Saltar<kbd>Espacio</kbd></button>
+ <button data-k="c" id="bcrouch">Agacharse<kbd>C</kbd></button>
+ <button data-k="f" id="bcowl">Full Cowling<kbd>F</kbd></button>
+ <button data-k="j" class="smash">Detroit<kbd>J</kbd></button>
+ <button data-k="k" class="smash">Delaware<kbd>K</kbd></button>
+ <button data-k="l" class="smash">Shoot Style<kbd>L</kbd></button>
+ <button data-k="q">Black Whip<kbd>Q</kbd></button>
+ <button data-k="g" id="bfloat">Float<kbd>G</kbd></button>
+ <button data-k="1">Pose<kbd>1</kbd></button>
+ <button data-k="2">Saludar<kbd>2</kbd></button>
+ <button data-k="3">Murmurar<kbd>3</kbd></button>
+</div>
+<div id="loading">Cargando a Deku…</div>
