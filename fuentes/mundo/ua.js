@@ -77,5 +77,75 @@
       const c = box(2, 2, 2, std(0xb45309), -117 + (i % 3) * 6, 1.1, -70 + Math.floor(i / 3) * 7);
       crates.push({ mesh: c, hp: 20, alive: true });
     }
+    // === PORTAL DE ENTRADA E INTERIOR JUGABLE DE LA U.A. ===
+    const portal = new THREE.Group();
+    const portalRing = new THREE.Mesh(
+      new THREE.TorusGeometry(2.0, 0.16, 12, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38ef7d, transparent: true, opacity: 0.95 })
+    );
+    portalRing.position.y = 0.18;
+    portalRing.rotation.x = Math.PI / 2;
+    portal.add(portalRing);
+    const portalBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.8, 1.8, 5.5, 32, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x38ef7d, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+    );
+    portalBeam.position.y = 2.75;
+    portal.add(portalBeam);
+    const portalLight = new THREE.PointLight(0x38ef7d, 2.2, 13);
+    portalLight.position.y = 2.5;
+    portal.add(portalLight);
+    portal.position.set(-90, 0.12, -54.5);
+    scene.add(portal);
+
+    const uaInterior = new THREE.Group();
+    const interiorMat = (color, roughness = 0.85) => new THREE.MeshStandardMaterial({ color, roughness });
+    const roomBox = (w, h, d, color, x, y, z) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), interiorMat(color));
+      mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; uaInterior.add(mesh);
+      return mesh;
+    };
+    // Vestíbulo amplio, con ventanales, recepción y pasillos.
+    roomBox(34, 0.5, 28, 0x9ca3af, 300, -0.25, 300);
+    roomBox(34, 8, 0.6, 0xe2e8f0, 300, 4, 286);
+    roomBox(0.6, 8, 28, 0xe2e8f0, 283, 4, 300);
+    roomBox(0.6, 8, 28, 0xe2e8f0, 317, 4, 300);
+    roomBox(34, 8, 0.6, 0xe2e8f0, 300, 4, 314);
+    roomBox(34, 0.5, 28, 0x334155, 300, 8, 300);
+    // Puerta de salida: hueco central en el muro sur.
+    roomBox(10, 8, 0.6, 0xe2e8f0, 288, 4, 314);
+    roomBox(10, 8, 0.6, 0xe2e8f0, 312, 4, 314);
+    // Mostrador de recepción y señalización.
+    roomBox(9, 1.3, 2, 0x1e3a8a, 300, 0.65, 293);
+    roomBox(12, 0.18, 0.3, 0xfacc15, 300, 1.35, 291.9);
+    const uaSignCanvas = document.createElement('canvas');
+    uaSignCanvas.width = 512; uaSignCanvas.height = 128;
+    const uaSignCtx = uaSignCanvas.getContext('2d');
+    uaSignCtx.fillStyle = '#0b2a5b'; uaSignCtx.fillRect(0, 0, 512, 128);
+    uaSignCtx.fillStyle = '#facc15'; uaSignCtx.font = 'bold 58px sans-serif'; uaSignCtx.textAlign = 'center';
+    uaSignCtx.fillText('U.A. ACADEMY', 256, 82);
+    const uaSign = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(uaSignCanvas) }));
+    uaSign.position.set(300, 5.2, 285.65); uaInterior.add(uaSign);
+    // Columnas, luces de techo y bancos.
+    for (const x of [288, 312]) {
+      roomBox(0.8, 7, 0.8, 0x1e40af, x, 3.5, 300);
+      const lamp = new THREE.PointLight(0xe0f2fe, 1.25, 16);
+      lamp.position.set(x, 7.2, 300); uaInterior.add(lamp);
+    }
+    for (const z of [298, 304]) {
+      roomBox(5, 0.55, 1.5, 0x475569, 292, 0.28, z);
+      roomBox(5, 0.55, 1.5, 0x475569, 308, 0.28, z);
+    }
+    uaInterior.visible = false;
+    scene.add(uaInterior);
+    // Colisiones interiores para no atravesar paredes.
+    buildings.push(
+      { x: 300, z: 286, w: 34, d: 0.6, h: 8 },
+      { x: 283, z: 300, w: 0.6, d: 28, h: 8 },
+      { x: 317, z: 300, w: 0.6, d: 28, h: 8 },
+      { x: 288, z: 314, w: 10, d: 0.6, h: 8 },
+      { x: 312, z: 314, w: 10, d: 0.6, h: 8 }
+    );
+
   }
 
