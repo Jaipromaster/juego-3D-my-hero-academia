@@ -4178,9 +4178,11 @@ return{group:turn,update,hand,joint};
     }
     for (const y of [20, 40]) for (const x of [-106, -82]) box(1, 1.2, 12.4, white, x, y, -111);
     box(24.6, 1.2, 12.6, roof, -94, 32.3, -112);
-    sign('U.A.', 14, 6, -94, 25, -105.9);
+    sign('U.A. HIGH SCHOOL', 22, 4.6, -94, 25, -105.9);
     box(12, 0.8, 4, white, -94, 5, -104);
-    box(8, 4.4, 0.3, std(0x0f172a), -94, 2.2, -105.9);
+    box(8, 3.9, 0.3, std(0x0f172a), -94, 2.85, -105.9);
+    // escalinata (se puede subir caminando)
+    [[13, 0.9, -105.4], [14.3, 0.6, -104.2], [15.6, 0.3, -103]].forEach(([w, h, z]) => block(w, h, 1.2, std(0x94a3b8), -94, z));
 
     // dormitorios y gimnasio
     block(14, 10, 22, std(0xc2745a), -123, -80);
