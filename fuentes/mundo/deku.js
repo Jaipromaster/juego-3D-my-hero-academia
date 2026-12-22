@@ -115,6 +115,14 @@ function update(dt,s){
 
  let jaw=0, angry=st.cowl?.6:0; const A=st.act;
  if(A){const q=A.t;
+  if(A.type==='fajin'){
+   const charge=sm(q/.52), pulse=Math.sin(q*TAU*3)*.035;
+   if(!air&&!st.float){drop=-.2-.1*charge; lfoot={z:.25,y:0,p:0};rfoot={z:-.28,y:0,p:.08};spread=.12;}
+   rot('waist',.24-.08*charge,-.12,0);rot('spine',.18,-.08,0);rot('chest',.08,0,0);rot('head',-.16,.08,0);
+   arm('L',[.35,-.72,.38],[.12,-.1,.9]);arm('R',[.35,-.72,.38],[.12,-.1,.9]);
+   fingers('L',1.35);fingers('R',1.35);
+   off('COG',0,pulse,0); angry=1;
+  }
   if(A.type==='smash'){const wind=sm(q/.1), hit=sm((q-.1)/.08);
    if(!air&&v<1){drop=-.14; lfoot={z:.24,y:0,p:0}; rfoot={z:-.26,y:0,p:.25*hit}; spread=.1}
    const tw=lerp(-.65*wind,.55,hit), R=A.combo%2?'L':'R', L=R==='R'?'L':'R', m=R==='R'?1:-1;
