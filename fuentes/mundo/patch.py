@@ -25,31 +25,7 @@ rep('<button id="play-btn">¡PLUS ULTRA! — JUGAR</button>','<button id="play-b
 block("  // U.A.-inspired Main Landmark", "  // City Skyscrapers", open('ua.js', encoding='utf-8').read())
 rep("if ((gx === 25 && gz === 25) || (gx === -75 && gz === -75) || (gx === -25 && gz === -25)) continue;",
     "if ((gx === 25 && gz === 25) || (gx <= -75 && gz <= -75) || (gx === -25 && gz === -25)) continue;")
-rep("      // Blackwhip visual", """      const portalDistance = Math.hypot(deku.position.x + 90, deku.position.z + 63);
-      const insideUA = deku.position.x > -18 && deku.position.x < 18 && deku.position.z > 96 && deku.position.z < 124;
-      if (portalDistance < 5 && !state.uaPrompted && !state.inUAInterior) {
-        showToast('U.A. — PULSA E PARA ENTRAR', '#38ef7d');
-        state.uaPrompted = true;
-      }
-      if (portalDistance >= 6) state.uaPrompted = false;
-      if (keys.KeyE && !state.uaEntryLock && (portalDistance < 4.2 || (state.inUAInterior && insideUA))) {
-        state.uaEntryLock = true;
-        setTimeout(() => { state.uaEntryLock = false; }, 650);
-        if (!state.inUAInterior) {
-          state.inUAInterior = true;
-          window.uaInterior.visible = true;
-          deku.position.set(0, 0, 119);
-          state.vel.set(0, 0, 0);
-          showToast('BIENVENIDO A LA U.A.', '#38ef7d');
-        } else {
-          state.inUAInterior = false;
-          window.uaInterior.visible = false;
-          deku.position.set(-90, 0, -68);
-          state.vel.set(0, 0, 0);
-          showToast('HAS SALIDO DE LA U.A.', '#facc15');
-        }
-        keys.KeyE = false;
-      }
+rep("      // Blackwhip visual", """      // El portal se mantiene visible y animado; la entrada se gestiona en keydown.
       if (state.inUAInterior) {
         window.uaPortal.visible = false;
       } else {
@@ -158,10 +134,35 @@ rep("  // === INPUT ===","""  // === CHOQUES ===
 
   // === INPUT ===""")
 
-rep("    keys[e.code] = true;\n    if (!state.started) return;","""    keys[e.code] = true;
+rep("    keys[e.code] = true;\n    if (!state.started) return;","""
+    keys[e.code] = true;
     if (e.code === 'Space') e.preventDefault();
     if (!state.started) return;
     if (e.repeat) return;
+    // Interacción de entrada/salida manejada directamente por keydown.
+    if (e.code === 'KeyE' && !state.paused) {
+      const portalDistance = Math.hypot(deku.position.x + 90, deku.position.z + 63);
+      if (!state.inUAInterior && portalDistance <= 8) {
+        state.inUAInterior = true;
+        window.uaInterior.visible = true;
+        deku.position.set(0, 0, 119);
+        state.vel.set(0, 0, 0);
+        state.onGround = true;
+        showToast('BIENVENIDO A LA U.A.', '#38ef7d');
+        keys.KeyE = false;
+        return;
+      }
+      if (state.inUAInterior) {
+        state.inUAInterior = false;
+        window.uaInterior.visible = false;
+        deku.position.set(-90, 0, -68);
+        state.vel.set(0, 0, 0);
+        state.onGround = true;
+        showToast('HAS SALIDO DE LA U.A.', '#facc15');
+        keys.KeyE = false;
+        return;
+      }
+    }
     if (!state.paused) {
       if (e.code === 'Space') airJump();
       if (e.code === 'KeyQ') kick();
