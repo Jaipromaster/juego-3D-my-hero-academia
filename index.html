@@ -3946,6 +3946,14 @@ function update(dt,s){
 
  let jaw=0, angry=st.cowl?.6:0; const A=st.act;
  if(A){const q=A.t;
+  if(A.type==='fajin'){
+   const charge=sm(q/.52), pulse=Math.sin(q*TAU*3)*.035;
+   if(!air&&!st.float){drop=-.2-.1*charge; lfoot={z:.25,y:0,p:0};rfoot={z:-.28,y:0,p:.08};spread=.12;}
+   rot('waist',.24-.08*charge,-.12,0);rot('spine',.18,-.08,0);rot('chest',.08,0,0);rot('head',-.16,.08,0);
+   arm('L',[.35,-.72,.38],[.12,-.1,.9]);arm('R',[.35,-.72,.38],[.12,-.1,.9]);
+   fingers('L',1.35);fingers('R',1.35);
+   off('COG',0,pulse,0); angry=1;
+  }
   if(A.type==='smash'){const wind=sm(q/.1), hit=sm((q-.1)/.08);
    if(!air&&v<1){drop=-.14; lfoot={z:.24,y:0,p:0}; rfoot={z:-.26,y:0,p:.25*hit}; spread=.1}
    const tw=lerp(-.65*wind,.55,hit), R=A.combo%2?'L':'R', L=R==='R'?'L':'R', m=R==='R'?1:-1;
@@ -4507,7 +4515,7 @@ return{group:turn,update,hand,joint};
   const inSolid = (v) => solids().some(b => Math.abs(v.x - b.x) < b.w / 2 + 0.3 && Math.abs(v.z - b.z) < b.d / 2 + 0.3 && v.y < b.h + 0.3 && v.y > (b.base || -1));
   const camForward = () => new THREE.Vector3(-Math.sin(state.camYaw), 0, -Math.cos(state.camYaw));
   function faceCamera() { const f = camForward(); deku.rotation.y = Math.atan2(-f.x, -f.z); }
-  const DUR = { smash: 0.5, delaware: 0.75, kick: 0.7, whip: 0.55, hero: 1e9, wave: 1e9, think: 1e9 };
+  const DUR = { smash: 0.5, delaware: 0.75, kick: 0.7, whip: 0.55, fajin: 0.95, hero: 1e9, wave: 1e9, think: 1e9 };
   function doAct(type) {
     const pose = ['hero', 'wave', 'think'].includes(type);
     if (pose && state.act && state.act.type === type) { state.act = null; return; }
@@ -4608,6 +4616,7 @@ return{group:turn,update,hand,joint};
       if (e.code === 'KeyR') airShot();
       if (e.code === 'KeyT') { state.walk = !state.walk; showToast(state.walk ? 'MODO CAMINATA' : 'MODO TROTE'); }
       if (e.code === 'KeyC' && !state.floating && state.onGround) state.crouch = !state.crouch;
+      if (e.code === 'KeyF') chargeFaJin();
       if (e.code === 'KeyH') doAct('hero');
       if (e.code === 'KeyJ') doAct('wave');
       if (e.code === 'KeyM') doAct('think');
@@ -4725,6 +4734,7 @@ return{group:turn,update,hand,joint};
 
   function chargeFaJin() {
     state.faJin = Math.min(100, state.faJin + 35);
+    if (typeof doAct === 'function') doAct('fajin');
     playTone(250 + state.faJin * 3, 0.14, 'triangle', 0.1);
     showToast(`FA JIN: ${state.faJin}%`, '#f59e0b');
   }
